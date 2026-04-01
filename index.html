@@ -1,515 +1,414 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>精緻五子棋 - 全音效 AI 版</title>
+    <title>重慶 5 天 4 夜魔幻山城之旅</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --board-color: #e3c18d;
-            --line-color: #5d4037;
-        }
-
         body {
-            background-color: #f3f4f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            font-family: "Microsoft JhengHei", sans-serif;
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            scroll-behavior: smooth;
         }
-
-        .board-container {
-            position: relative;
-            background-color: var(--board-color);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 0 50px rgba(0,0,0,0.1);
+        .hero-gradient {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1526335711617-640f096be266?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
         }
-
-        #board {
-            display: grid;
-            grid-template-columns: repeat(15, 1fr);
-            grid-template-rows: repeat(15, 1fr);
-            width: 600px;
-            height: 600px;
-            position: relative;
-            cursor: pointer;
+        .day-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
         }
-
-        .cell {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        .day-content.active {
+            display: block;
         }
-
-        .cell::before, .cell::after {
-            content: '';
-            position: absolute;
-            background-color: var(--line-color);
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-
-        .cell::before { width: 100%; height: 1px; top: 50%; left: 0; }
-        .cell::after { width: 1px; height: 100%; left: 50%; top: 0; }
-
-        .cell.row-0::after { top: 50%; }
-        .cell.row-14::after { height: 50%; }
-        .cell.col-0::before { left: 50%; }
-        .cell.col-14::before { width: 50%; }
-
-        .dot::after {
-            content: '';
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            background-color: var(--line-color);
-            border-radius: 50%;
-            z-index: 1;
-            transform: translate(-50%, -50%);
-            left: 50%;
-            top: 50%;
+        .nav-tab.active {
+            background-color: #ef4444;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
-
-        .piece {
-            width: 85%;
-            height: 85%;
-            border-radius: 50%;
-            z-index: 10;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            transition: all 0.1s ease-out;
-        }
-
-        .piece.black { background: radial-gradient(circle at 30% 30%, #444, #000); }
-        .piece.white { background: radial-gradient(circle at 30% 30%, #fff, #ccc); }
-
-        .last-move::after {
-            content: '';
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            background-color: #ff5252;
-            border-radius: 50%;
-            z-index: 11;
-        }
-
-        .hint {
-            width: 30%;
-            height: 30%;
-            border-radius: 50%;
-            z-index: 5;
-            position: absolute;
-            animation: pulse 1.5s infinite;
-        }
-        .hint.black { background-color: rgba(0, 0, 0, 0.4); }
-        .hint.white { background-color: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0,0,0,0.1); }
-
-        @keyframes pulse {
-            0% { transform: scale(0.8); opacity: 0.4; }
-            50% { transform: scale(1.2); opacity: 0.8; }
-            100% { transform: scale(0.8); opacity: 0.4; }
-        }
-
-        .status-panel { text-align: center; margin-bottom: 10px; }
-        .turn-indicator {
+        .map-btn {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .indicator-dot { width: 12px; height: 12px; border-radius: 50%; }
-
-        .mode-switch {
-            display: flex;
-            background: #e5e7eb;
-            padding: 4px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-        }
-        .mode-btn {
-            padding: 6px 16px;
+            gap: 4px;
+            background-color: #f1f5f9;
+            color: #475569;
+            padding: 6px 14px;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 0.875rem;
+            font-weight: 500;
             transition: all 0.2s;
+            margin-top: 8px;
         }
-        .mode-btn.active {
-            background: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            color: #1f2937;
+        .map-btn:hover {
+            background-color: #e2e8f0;
+            color: #1e293b;
         }
-        .mode-btn:not(.active) { color: #6b7280; }
-
-        @media (max-width: 650px) {
-            #board { width: 90vw; height: 90vw; }
-            .board-container { padding: 10px; }
+        #lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
         }
     </style>
 </head>
-<body>
+<body class="text-slate-800">
 
-<div class="flex flex-col items-center py-8">
-    <div class="status-panel flex flex-col items-center">
-        <h1 class="text-3xl font-bold text-gray-800 mb-2">精緻五子棋</h1>
-        
-        <div class="mode-switch">
-            <button id="pvp-btn" class="mode-btn active">雙人對戰</button>
-            <button id="pve-btn" class="mode-btn">人機對戰</button>
+    <!-- Language Selector -->
+    <div id="lang-selector" class="flex bg-white/90 backdrop-blur shadow-lg rounded-full p-1 border border-slate-200">
+        <button onclick="changeLang('zh')" class="lang-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all bg-red-500 text-white" id="btn-zh">中文</button>
+        <button onclick="changeLang('en')" class="lang-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all text-slate-600" id="btn-en">EN</button>
+        <button onclick="changeLang('ja')" class="lang-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all text-slate-600" id="btn-ja">日本語</button>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero-gradient h-[50vh] flex items-center justify-center text-center text-white p-6">
+        <div>
+            <h1 id="hero-title" class="text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg">重慶 · 魔幻 8D 山城</h1>
+            <p id="hero-subtitle" class="text-lg md:text-xl opacity-90">5 天 4 夜深度自由行攻略</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12 -mt-20">
+        <!-- Day Navigation -->
+        <div class="bg-white rounded-2xl shadow-xl p-4 mb-8 overflow-x-auto whitespace-nowrap flex gap-2 md:justify-center">
+            <button onclick="showDay(1)" class="nav-tab active px-6 py-3 rounded-xl font-bold transition-all duration-300">Day 1</button>
+            <button onclick="showDay(2)" class="nav-tab px-6 py-3 rounded-xl font-bold transition-all duration-300 hover:bg-slate-100 text-slate-500">Day 2</button>
+            <button onclick="showDay(3)" class="nav-tab px-6 py-3 rounded-xl font-bold transition-all duration-300 hover:bg-slate-100 text-slate-500">Day 3</button>
+            <button onclick="showDay(4)" class="nav-tab px-6 py-3 rounded-xl font-bold transition-all duration-300 hover:bg-slate-100 text-slate-500">Day 4</button>
+            <button onclick="showDay(5)" class="nav-tab px-6 py-3 rounded-xl font-bold transition-all duration-300 hover:bg-slate-100 text-slate-500">Day 5</button>
         </div>
 
-        <div id="game-status" class="turn-indicator mb-2">
-            <div id="turn-dot" class="indicator-dot bg-black"></div>
-            <span id="turn-text" class="font-semibold text-lg">黑方落子</span>
-        </div>
-        <p id="ai-status" class="text-blue-600 font-bold h-6 mb-2 opacity-0">AI 思考中...</p>
-    </div>
+        <!-- Itinerary Content (Dynamic) -->
+        <section id="itinerary-container" class="space-y-8">
+            <!-- Content will be injected by JavaScript -->
+        </section>
 
-    <div class="board-container">
-        <div id="board"></div>
-    </div>
+        <!-- Food Section -->
+        <section class="mt-16">
+            <h2 id="food-section-title" class="text-3xl font-bold text-center mb-10">🍜 山城靈魂美食</h2>
+            <div id="food-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Content will be injected by JavaScript -->
+            </div>
+        </section>
 
-    <div class="mt-6 flex gap-4">
-        <button id="undo-btn" class="px-6 py-2 bg-amber-600 text-white rounded-lg shadow hover:bg-amber-700 transition active:scale-95">
-            悔棋
-        </button>
-        <button id="reset-btn" class="px-6 py-2 bg-gray-700 text-white rounded-lg shadow hover:bg-gray-900 transition active:scale-95">
-            重新開始
-        </button>
-    </div>
-    
-    <div id="winner-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50">
-        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4">
-            <h2 id="winner-message" class="text-4xl font-bold mb-6">黑方獲勝！</h2>
-            <button id="modal-reset-btn" class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold text-lg hover:bg-blue-700 active:scale-95 transition">
-                再玩一局
-            </button>
-        </div>
-    </div>
-</div>
+        <!-- Travel Tips -->
+        <section id="tips-section" class="mt-16 bg-slate-900 text-white p-8 rounded-3xl">
+            <!-- Content will be injected by JavaScript -->
+        </section>
+    </main>
 
-<script>
-    const BOARD_SIZE = 15;
-    const boardElement = document.getElementById('board');
-    const turnDot = document.getElementById('turn-dot');
-    const turnText = document.getElementById('turn-text');
-    const aiStatus = document.getElementById('ai-status');
-    const undoBtn = document.getElementById('undo-btn');
-    const resetBtn = document.getElementById('reset-btn');
-    const pvpBtn = document.getElementById('pvp-btn');
-    const pveBtn = document.getElementById('pve-btn');
-    const modal = document.getElementById('winner-modal');
-    const winnerMessage = document.getElementById('winner-message');
-    const modalResetBtn = document.getElementById('modal-reset-btn');
+    <footer class="py-12 text-center text-slate-400 text-sm">
+        <p id="footer-text">© 2024 重慶旅遊規劃 · 願你的旅程精彩絕倫</p>
+    </footer>
 
-    let board = [];
-    let currentPlayer = 1; 
-    let moveHistory = [];
-    let gameActive = true;
-    let vsAI = false;
+    <script>
+        let currentLang = 'zh';
+        let currentDay = 1;
 
-    // --- 音效引擎 ---
-    const AudioEngine = {
-        ctx: null,
-        init() {
-            if (!this.ctx) {
-                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-        },
-        play(freq, type, duration, vol, fadeOut = true) {
-            this.init();
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-            if (fadeOut) {
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
-            }
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start();
-            osc.stop(this.ctx.currentTime + duration);
-        },
-        stone() { this.play(150, 'sine', 0.1, 0.2); },
-        undo() { this.play(300, 'triangle', 0.15, 0.1); },
-        click() { this.play(800, 'sine', 0.05, 0.05); },
-        switch() {
-            this.play(400, 'sine', 0.1, 0.1);
-            setTimeout(() => this.play(600, 'sine', 0.1, 0.1), 100);
-        },
-        win() {
-            const notes = [523.25, 659.25, 783.99, 1046.50]; // C-E-G-C
-            notes.forEach((f, i) => {
-                setTimeout(() => this.play(f, 'sine', 0.4, 0.1), i * 150);
-            });
-        },
-        lose() {
-            const notes = [392.00, 349.23, 329.63, 261.63]; // G-F-E-C
-            notes.forEach((f, i) => {
-                setTimeout(() => this.play(f, 'square', 0.4, 0.05), i * 200);
-            });
-        }
-    };
-
-    const SCORE = { WIN: 100000, ALIVE_4: 10000, DEAD_4: 1000, ALIVE_3: 1000, DEAD_3: 100, ALIVE_2: 100, DEAD_2: 10, BASE: 1 };
-
-    function initBoard() {
-        boardElement.innerHTML = '';
-        board = Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(0));
-        moveHistory = [];
-        currentPlayer = 1;
-        gameActive = true;
-        aiStatus.style.opacity = '0';
-        updateStatus();
-
-        for (let r = 0; r < BOARD_SIZE; r++) {
-            for (let c = 0; c < BOARD_SIZE; c++) {
-                const cell = document.createElement('div');
-                cell.classList.add('cell', `row-${r}`, `col-${c}`);
-                const dots = [[3, 3], [3, 11], [11, 3], [11, 11], [7, 7]];
-                if (dots.some(([dr, dc]) => dr === r && dc === c)) cell.classList.add('dot');
-                cell.dataset.row = r;
-                cell.dataset.col = c;
-                cell.onclick = () => handleMove(r, c);
-                boardElement.appendChild(cell);
-            }
-        }
-        updateHints();
-    }
-
-    function handleMove(r, c) {
-        if (!gameActive || board[r][c] !== 0) return;
-        if (vsAI && currentPlayer === 2) return; 
-
-        makeMove(r, c);
-
-        if (gameActive && vsAI && currentPlayer === 2) {
-            triggerAIMove();
-        }
-    }
-
-    function makeMove(r, c) {
-        board[r][c] = currentPlayer;
-        moveHistory.push({ r, c, player: currentPlayer });
-        
-        renderBoardState();
-        AudioEngine.stone();
-        
-        if (checkWin(r, c, currentPlayer)) {
-            gameActive = false;
-            showWinner(currentPlayer);
-            return;
-        }
-
-        currentPlayer = currentPlayer === 1 ? 2 : 1;
-        updateStatus();
-        updateHints();
-    }
-
-    function triggerAIMove() {
-        aiStatus.style.opacity = '1';
-        setTimeout(() => {
-            if (!gameActive) return;
-            const best = getBestMove();
-            aiStatus.style.opacity = '0';
-            makeMove(best.r, best.c);
-        }, 600);
-    }
-
-    function getBestMove() {
-        let maxScore = -1;
-        let bestMoves = [];
-        for (let r = 0; r < BOARD_SIZE; r++) {
-            for (let c = 0; c < BOARD_SIZE; c++) {
-                if (board[r][c] === 0) {
-                    let attackScore = evaluatePoint(r, c, 2);
-                    let defenseScore = evaluatePoint(r, c, 1);
-                    let totalScore = attackScore + defenseScore;
-                    totalScore += (7 - Math.abs(r - 7)) + (7 - Math.abs(c - 7));
-                    if (totalScore > maxScore) {
-                        maxScore = totalScore;
-                        bestMoves = [{r, c}];
-                    } else if (totalScore === maxScore) {
-                        bestMoves.push({r, c});
+        const i18n = {
+            zh: {
+                heroTitle: "重慶 · 魔幻 8D 山城",
+                heroSubtitle: "5 天 4 夜深度自由行攻略",
+                foodTitle: "🍜 山城靈魂美食",
+                footer: "© 2024 重慶旅遊規劃 · 願你的旅程精彩絕倫",
+                navDay: "Day",
+                mapPrefix: "📍 導航至",
+                mapSearch: "📍 搜尋",
+                tipsTitle: "💡 旅遊小提醒",
+                tips: [
+                    "重慶是 8D 城市，地圖導航有時會出錯，不確定的時候多問路人「這一層」是哪裡。",
+                    "每天步數輕易破萬，務必準備一雙好走的運動鞋。",
+                    "下載「支付寶」或「微信支付」，搭乘地鐵、支付餐費都靠它。"
+                ],
+                foods: [
+                    { name: "重慶火鍋", desc: "麻、辣、鮮、香的極致體現。必點：毛肚、鵝腸、黃喉。", query: "重慶火鍋" },
+                    { name: "重慶小麵", desc: "當地人的靈魂早餐，尤其是充滿油脂香氣的豌雜麵。", query: "重慶小麵" },
+                    { name: "江湖菜", desc: "辣子雞、水煮魚，大盤盛裝，盡顯豪邁氣息。", query: "重慶江湖菜" },
+                    { name: "甜點解辣", desc: "手工冰粉、紅糖糍粑，是火鍋後的最佳拍檔。", query: "重慶甜品店" }
+                ],
+                days: {
+                    1: {
+                        title: "初見山城：地標與夢幻夜景",
+                        items: [
+                            { time: "上午：抵達與入駐", desc: "建議選擇解放碑附近的酒店，方便步行遊覽多個核心景點。", loc: "重慶解放碑" },
+                            { time: "下午：解放碑 & 八一路好吃街", desc: "打卡重慶精神地標，品嚐酸辣粉與山城湯圓。", loc: "八一路好吃街" },
+                            { time: "晚上：洪崖洞 & 千廝門大橋", desc: "19:00 點燈後前往欣賞吊腳樓夜景，步行上橋拍全景。", loc: "洪崖洞", loc2: "千廝門嘉陵江大橋" }
+                        ]
+                    },
+                    2: {
+                        title: "魔幻交通：8D 城市與文創之旅",
+                        items: [
+                            { time: "上午：李子壩站", desc: "目睹輕軌穿樓奇景。推薦在地鐵站下的觀景平台拍攝。", loc: "李子壩地鐵站" },
+                            { time: "中午：李子壩梁山雞", desc: "特色藥膳風味雞，當地口碑極佳的必吃料理。", loc: "李子壩梁山雞" },
+                            { time: "傍晚：長江索道", desc: "跨越長江俯瞰兩岸景觀。建議提前網上預約取號。", loc: "長江索道" }
+                        ]
+                    },
+                    3: {
+                        title: "自然奇觀：武隆世界遺產",
+                        items: [
+                            { time: "全日行程", desc: "探訪天生三橋（變形金剛4取景地）與仙女山大草原。需較長車程。", loc: "武隆天生三橋", loc2: "武隆仙女山" }
+                        ]
+                    },
+                    4: {
+                        title: "老城時光：古鎮與歷史",
+                        items: [
+                            { time: "上午：磁器口古鎮", desc: "體驗老街風情，必買陳麻花，品嚐毛血旺。", loc: "磁器口古鎮" },
+                            { time: "下午：渣滓洞/白公館", desc: "深入了解重慶的紅岩文化與歷史記憶。", loc: "渣滓洞" },
+                            { time: "晚上：彈子石老街", desc: "欣賞開闊江景與現代燈光秀，人潮較少。", loc: "彈子石老街" }
+                        ]
+                    },
+                    5: {
+                        title: "市井漫步：山城步道",
+                        items: [
+                            { time: "上午：十八梯 & 山城步道", desc: "走訪懸崖邊的步道，感受最真實的重慶老市井生活。", loc: "十八梯", loc2: "山城步道" },
+                            { time: "中午：花市豌雜麵", desc: "來一碗正宗豌雜麵，為旅程畫下完美句點。", loc: "花市豌雜麵" }
+                        ]
+                    }
+                }
+            },
+            en: {
+                heroTitle: "Chongqing · The 8D Magic City",
+                heroSubtitle: "5 Days & 4 Nights In-depth Travel Guide",
+                foodTitle: "🍜 Soul Food of the Mountain City",
+                footer: "© 2024 Chongqing Travel Plan · Have a wonderful trip!",
+                navDay: "Day",
+                mapPrefix: "📍 Go to ",
+                mapSearch: "📍 Search ",
+                tipsTitle: "💡 Travel Tips",
+                tips: [
+                    "Chongqing is an 8D city; GPS might fail. Don't hesitate to ask locals 'which floor' you are on.",
+                    "You'll walk 10k+ steps daily. Wear comfortable walking shoes.",
+                    "Download Alipay or WeChat Pay for subway and all payments."
+                ],
+                foods: [
+                    { name: "Hot Pot", desc: "The ultimate spicy experience. Must try: Tripe, Duck intestine.", query: "Chongqing Hot Pot" },
+                    { name: "Xiao Mian", desc: "Soul breakfast, especially the rich and creamy Peas & Minced Meat Noodles.", query: "Chongqing Noodles" },
+                    { name: "Jianghu Cuisine", desc: "Spicy Chicken, Boiled Fish. Served in huge plates with bold flavors.", query: "Chongqing Jianghu Cuisine" },
+                    { name: "Iced Jelly", desc: "Handmade Bingfen or Brown Sugar Ciba - the best partners for hot pot.", query: "Chongqing Dessert" }
+                ],
+                days: {
+                    1: {
+                        title: "First Impression: Landmarks & Night View",
+                        items: [
+                            { time: "Morning: Arrival", desc: "Stay near Jiefangbei for easy access to major attractions.", loc: "Jiefangbei Chongqing" },
+                            { time: "Afternoon: Jiefangbei & Bayilu Food Street", desc: "Visit the landmark and try local snacks like Sour and Spicy Noodles.", loc: "Bayilu Food Street" },
+                            { time: "Evening: Hongyadong & Qiansimen Bridge", desc: "Watch the lights at 7 PM. Walk onto the bridge for the best panoramic view.", loc: "Hongyadong", loc2: "Qiansimen Bridge" }
+                        ]
+                    },
+                    2: {
+                        title: "Magic Transit: 8D City & Creative Parks",
+                        items: [
+                            { time: "Morning: Liziba Station", desc: "Watch the train pass through a residential building. Great photo spot.", loc: "Liziba Station" },
+                            { time: "Noon: Liangshan Chicken", desc: "Famous herbal-flavored chicken, a must-try local favorite.", loc: "Liangshan Chicken Liziba" },
+                            { time: "Evening: Yangtze River Cableway", desc: "Overlook the city from the air. Book tickets online in advance.", loc: "Yangtze River Cableway" }
+                        ]
+                    },
+                    3: {
+                        title: "Natural Wonder: Wulong World Heritage",
+                        items: [
+                            { time: "Full Day Trip", desc: "Visit Three Natural Bridges (Transformers 4 set) and Fairy Mountain.", loc: "Three Natural Bridges Wulong", loc2: "Fairy Mountain Wulong" }
+                        ]
+                    },
+                    4: {
+                        title: "Old Town Charm: History & Ancient Streets",
+                        items: [
+                            { time: "Morning: Ciqikou Ancient Town", desc: "Traditional streets. Try fried dough twists and Mao Xue Wang.", loc: "Ciqikou Ancient Town" },
+                            { time: "Afternoon: Zhazidong / Baigongguan", desc: "Learn about the revolutionary history and culture of Chongqing.", loc: "Zhazidong" },
+                            { time: "Evening: Danzishi Old Street", desc: "Modern river views with less crowd compared to Hongyadong.", loc: "Danzishi Old Street" }
+                        ]
+                    },
+                    5: {
+                        title: "City Walk: Mountainous Footpaths",
+                        items: [
+                            { time: "Morning: Shibati & Footpaths", desc: "Walk along cliff-side paths and experience authentic local life.", loc: "Shibati Chongqing", loc2: "Chongqing Mountainous Footpath" },
+                            { time: "Noon: Flower Market Peas Noodles", desc: "End your journey with a bowl of authentic Peas and Minced Meat Noodles.", loc: "Flower Market Peas Noodles" }
+                        ]
+                    }
+                }
+            },
+            ja: {
+                heroTitle: "重慶 · 幻想的な8D山城",
+                heroSubtitle: "4泊5日 深掘り自由旅行ガイド",
+                foodTitle: "🍜 山城のソウルフード",
+                footer: "© 2024 重慶旅行ガイド · 素晴らしい旅を！",
+                navDay: "Day",
+                mapPrefix: "📍 案内：",
+                mapSearch: "📍 検索：",
+                tipsTitle: "💡 旅行のヒント",
+                tips: [
+                    "重慶は「8D都市」です。GPSが狂いやすいため、迷ったら地元の人に「ここは地面の何階か」聞いてください。",
+                    "毎日1万歩以上歩きます。履き慣れたスニーカーを用意してください。",
+                    "地下鉄や支払いのために「Alipay」または「WeChat Pay」をダウンロードしておきましょう。"
+                ],
+                foods: [
+                    { name: "重慶火鍋", desc: "痺れ、辛さ、鮮やかさの極み。毛肚（センマイ）は必須です。", query: "重慶火鍋" },
+                    { name: "重慶小麺", desc: "地元っ子のソウル朝食。特に豆と挽肉の「ワンザー麺」がおすすめ。", query: "重慶小麺" },
+                    { name: "江湖菜", desc: "ラーズージー（鶏の唐辛子炒め）など。大皿で豪快な辛さを楽しめます。", query: "重慶江湖菜" },
+                    { name: "デザート", desc: "冰粉（ビンフェン）や紅糖餅。火鍋の後の辛さを和らげます。", query: "重慶スイーツ" }
+                ],
+                days: {
+                    1: {
+                        title: "山城との出会い：ランドマークと夜景",
+                        items: [
+                            { time: "午前：到着・チェックイン", desc: "主要観光地に歩いて行ける「解放碑」周辺のホテルがおすすめ。", loc: "重慶解放碑" },
+                            { time: "午後：解放碑 & 八一路グルメ街", desc: "ランドマークを訪れ、酸辣粉などのB級グルメを堪能。", loc: "八一路好吃街" },
+                            { time: "夜：洪崖洞 & 千廝門大橋", desc: "19:00の点灯後、幻想的な夜景を。橋の上からは全景が撮れます。", loc: "洪崖洞", loc2: "千廝門嘉陵江大橋" }
+                        ]
+                    },
+                    2: {
+                        title: "魔法の交通：8D都市と文化パーク",
+                        items: [
+                            { time: "午前：李子壩駅", desc: "マンションを突き抜けるモノレールは必見。駅下の広場から撮影。", loc: "李子壩駅" },
+                            { time: "昼：李子壩梁山鶏", desc: "薬膳風味の特製チキン。地元で大人気の有名店です。", loc: "李子壩梁山鶏" },
+                            { time: "夕方：長江ロープウェイ", desc: "空から両岸を見渡します。チケットは事前ネット予約が必須。", loc: "長江索道" }
+                        ]
+                    },
+                    3: {
+                        title: "自然の驚異：武隆世界遺産",
+                        items: [
+                            { time: "終日：武隆ツアー", desc: "天生三橋（トランスフォーマー撮影地）と草原を巡ります。移動時間が長いです。", loc: "武隆天生三橋", loc2: "武隆仙女山" }
+                        ]
+                    },
+                    4: {
+                        title: "古き良き時間：歴史と古鎮",
+                        items: [
+                            { time: "午前：磁器口古鎮", desc: "古い街並みを散策。名物の麻花（かりんとう）をお土産に。", loc: "磁器口古鎮" },
+                            { time: "午後：渣滓洞 / 白公館", desc: "重慶の歴史と文化を深く学びます。", loc: "渣滓洞" },
+                            { time: "夜：弾子石老街", desc: "対岸の近代的な夜景を楽しめる、比較的落ち着いたスポット。", loc: "弾子石老街" }
+                        ]
+                    },
+                    5: {
+                        title: "市井散策：山城歩道",
+                        items: [
+                            { time: "午前：十八梯 & 山城歩道", desc: "崖沿いの遊歩道を歩き、重慶の伝統的な生活風景を感じます。", loc: "十八梯", loc2: "山城歩道" },
+                            { time: "昼：花市豌雜麺", desc: "本場のワンザー麺で、旅の締めくくりを。", loc: "花市豌雜麺" }
+                        ]
                     }
                 }
             }
-        }
-        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
-    }
+        };
 
-    function evaluatePoint(r, c, player) {
-        const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
-        let total = 0;
-        for (const [dr, dc] of directions) {
-            let line = 1, leftBlocked = false, rightBlocked = false;
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
-                if (board[nr][nc] === player) line++;
-                else if (board[nr][nc] === 0) break;
-                else { rightBlocked = true; break; }
-                nr += dr; nc += dc;
-            }
-            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) rightBlocked = true;
-            nr = r - dr; nc = c - dc;
-            while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
-                if (board[nr][nc] === player) line++;
-                else if (board[nr][nc] === 0) break;
-                else { leftBlocked = true; break; }
-                nr -= dr; nc -= dc;
-            }
-            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) leftBlocked = true;
-            if (line >= 5) total += SCORE.WIN;
-            else if (line === 4) {
-                if (!leftBlocked && !rightBlocked) total += SCORE.ALIVE_4;
-                else if (!leftBlocked || !rightBlocked) total += SCORE.DEAD_4;
-            } else if (line === 3) {
-                if (!leftBlocked && !rightBlocked) total += SCORE.ALIVE_3;
-                else if (!leftBlocked || !rightBlocked) total += SCORE.DEAD_3;
-            } else if (line === 2) {
-                if (!leftBlocked && !rightBlocked) total += SCORE.ALIVE_2;
-            }
-        }
-        return total;
-    }
+        function changeLang(lang) {
+            currentLang = lang;
+            
+            // Update buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('bg-red-500', 'text-white');
+                btn.classList.add('text-slate-600');
+            });
+            document.getElementById('btn-' + lang).classList.add('bg-red-500', 'text-white');
+            document.getElementById('btn-' + lang).classList.remove('text-slate-600');
 
-    function renderBoardState() {
-        const lastMove = moveHistory[moveHistory.length - 1];
-        for (let r = 0; r < BOARD_SIZE; r++) {
-            for (let c = 0; c < BOARD_SIZE; c++) {
-                const cell = boardElement.children[r * BOARD_SIZE + c];
-                cell.innerHTML = '';
-                cell.classList.remove('last-move');
-                if (board[r][c] !== 0) {
-                    const piece = document.createElement('div');
-                    piece.classList.add('piece', board[r][c] === 1 ? 'black' : 'white');
-                    cell.appendChild(piece);
-                    if (lastMove && lastMove.r === r && lastMove.c === c) cell.classList.add('last-move');
+            renderUI();
+        }
+
+        function renderUI() {
+            const data = i18n[currentLang];
+            
+            // Hero
+            document.getElementById('hero-title').innerText = data.heroTitle;
+            document.getElementById('hero-subtitle').innerText = data.heroSubtitle;
+            
+            // Food section
+            document.getElementById('food-section-title').innerText = data.foodTitle;
+            let foodHtml = '';
+            data.foods.forEach(f => {
+                foodHtml += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-xl mb-2 text-red-600">${f.name}</h3>
+                        <p class="text-slate-600 mb-2">${f.desc}</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.query)}" target="_blank" class="map-btn">
+                            ${data.mapSearch}${f.name}
+                        </a>
+                    </div>
+                `;
+            });
+            document.getElementById('food-grid').innerHTML = foodHtml;
+
+            // Tips
+            let tipsHtml = `<h2 class="text-2xl font-bold mb-6">${data.tipsTitle}</h2><ul class="space-y-4 opacity-90">`;
+            data.tips.forEach(t => {
+                tipsHtml += `<li class="flex items-start gap-3"><span class="text-xl">📍</span><p>${t}</p></li>`;
+            });
+            tipsHtml += `</ul>`;
+            document.getElementById('tips-section').innerHTML = tipsHtml;
+
+            // Footer
+            document.getElementById('footer-text').innerText = data.footer;
+
+            // Navigation Tabs
+            document.querySelectorAll('.nav-tab').forEach((tab, i) => {
+                tab.innerText = `${data.navDay} ${i + 1}`;
+            });
+
+            // Content
+            showDay(currentDay);
+        }
+
+        function showDay(dayNum) {
+            currentDay = dayNum;
+            const data = i18n[currentLang].days[dayNum];
+            const meta = i18n[currentLang];
+            
+            // Active Tab Style
+            document.querySelectorAll('.nav-tab').forEach((tab, index) => {
+                if (index === dayNum - 1) {
+                    tab.classList.add('active');
+                    tab.classList.remove('text-slate-500', 'hover:bg-slate-100');
+                } else {
+                    tab.classList.remove('active');
+                    tab.classList.add('text-slate-500', 'hover:bg-slate-100');
                 }
-            }
+            });
+
+            let itemsHtml = '';
+            data.items.forEach((item, idx) => {
+                const isLast = idx === data.items.length - 1;
+                itemsHtml += `
+                    <div class="flex gap-4">
+                        <div class="flex flex-col items-center">
+                            <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+                            ${!isLast ? '<div class="w-0.5 h-full bg-slate-200"></div>' : ''}
+                        </div>
+                        <div class="pb-8">
+                            <h3 class="font-bold text-lg text-red-600">${item.time}</h3>
+                            <p class="text-slate-600 mb-2">${item.desc}</p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.loc)}" target="_blank" class="map-btn">
+                                    ${meta.mapPrefix}${item.loc}
+                                </a>
+                                ${item.loc2 ? `
+                                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.loc2)}" target="_blank" class="map-btn">
+                                    ${meta.mapPrefix}${item.loc2}
+                                </a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('itinerary-container').innerHTML = `
+                <div class="day-content active">
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="bg-red-500 text-white w-12 h-12 flex items-center justify-center rounded-full font-bold text-xl">0${dayNum}</span>
+                            <h2 class="text-2xl font-bold">${data.title}</h2>
+                        </div>
+                        <div class="space-y-2">${itemsHtml}</div>
+                    </div>
+                </div>
+            `;
         }
-    }
 
-    function updateHints() {
-        document.querySelectorAll('.hint').forEach(el => el.remove());
-        if (!gameActive) return;
-        for (let r = 0; r < BOARD_SIZE; r++) {
-            for (let c = 0; c < BOARD_SIZE; c++) {
-                if (board[r][c] === 0) {
-                    if (wouldWin(r, c, 1)) createHintElement(r, c, 1);
-                    if (wouldWin(r, c, 2)) createHintElement(r, c, 2);
-                }
-            }
-        }
-    }
-
-    function createHintElement(r, c, player) {
-        const cell = boardElement.children[r * BOARD_SIZE + c];
-        if (cell.querySelector(`.hint.${player === 1 ? 'black' : 'white'}`)) return;
-        const hint = document.createElement('div');
-        hint.classList.add('hint', player === 1 ? 'black' : 'white');
-        cell.appendChild(hint);
-    }
-
-    function wouldWin(r, c, player) {
-        board[r][c] = player;
-        const isWin = checkWin(r, c, player);
-        board[r][c] = 0;
-        return isWin;
-    }
-
-    function checkWin(r, c, player) {
-        const directions = [[[0, 1], [0, -1]], [[1, 0], [-1, 0]], [[1, 1], [-1, -1]], [[1, -1], [-1, 1]]];
-        for (const dir of directions) {
-            let count = 1;
-            for (const [dr, dc] of dir) {
-                let nr = r + dr, nc = c + dc;
-                while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
-                    count++; nr += dr; nc += dc;
-                }
-            }
-            if (count >= 5) return true;
-        }
-        return false;
-    }
-
-    function updateStatus() {
-        if (currentPlayer === 1) {
-            turnDot.className = 'indicator-dot bg-black';
-            turnText.textContent = vsAI ? '您的回合' : '黑方落子';
-        } else {
-            turnDot.className = 'indicator-dot bg-white border border-gray-300';
-            turnText.textContent = vsAI ? 'AI 回合' : '白方落子';
-        }
-    }
-
-    function showWinner(player) {
-        let msg = player === 1 ? '黑方獲勝！' : '白方獲勝！';
-        if (vsAI) {
-            if (player === 1) {
-                msg = '恭喜！您戰勝了 AI！';
-                AudioEngine.win();
-            } else {
-                msg = '很遺憾，AI 獲勝了。';
-                AudioEngine.lose();
-            }
-        } else {
-            AudioEngine.win();
-        }
-        winnerMessage.textContent = msg;
-        modal.classList.remove('hidden');
-    }
-
-    function resetGame() {
-        AudioEngine.click();
-        modal.classList.add('hidden');
-        initBoard();
-    }
-
-    function undoMove() {
-        if (moveHistory.length === 0 || !gameActive) return;
-        AudioEngine.undo();
-        if (vsAI && moveHistory.length >= 2) {
-            moveHistory.pop(); 
-            moveHistory.pop(); 
-            board = Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(0));
-            moveHistory.forEach(m => board[m.r][m.c] = m.player);
-            currentPlayer = 1;
-        } else {
-            const lastMove = moveHistory.pop();
-            board[lastMove.r][lastMove.c] = 0;
-            currentPlayer = lastMove.player;
-        }
-        renderBoardState();
-        updateStatus();
-        updateHints();
-    }
-
-    pvpBtn.onclick = () => {
-        AudioEngine.switch();
-        vsAI = false;
-        pvpBtn.classList.add('active');
-        pveBtn.classList.remove('active');
-        initBoard();
-    };
-    pveBtn.onclick = () => {
-        AudioEngine.switch();
-        vsAI = true;
-        pveBtn.classList.add('active');
-        pvpBtn.classList.remove('active');
-        initBoard();
-    };
-
-    resetBtn.onclick = resetGame;
-    undoBtn.onclick = undoMove;
-    modalResetBtn.onclick = resetGame;
-    window.onload = initBoard;
-</script>
-
+        // Initial Render
+        window.onload = renderUI;
+    </script>
 </body>
 </html>
